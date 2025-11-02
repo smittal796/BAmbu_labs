@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bambu P1S — FDM Print Cost Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent1:#6ee7b7;--accent2:#60a5fa;--input:#0b1320;--gold:#fbbf24}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071026 0%, #071827 60%);color:#e6eef8}
+    .container{max-width:980px;margin:40px auto;padding:28px}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .logo{width:62px;height:62px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(8,12,20,.6)}
+    .logo svg{width:36px;height:36px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:18px;border-radius:14px;box-shadow:0 8px 30px rgba(2,6,23,.6)}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+    .full{grid-column:1/-1}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type="number"], input[type="text"], select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:var(--input);color:inherit;font-size:14px}
+
+    .inputs{background:linear-gradient(90deg, rgba(96,165,250,0.06), rgba(110,231,183,0.04));padding:12px;border-radius:10px}
+    .outputs{background:linear-gradient(90deg, rgba(251,191,36,0.03), rgba(250,204,21,0.03));padding:12px;border-radius:10px}
+
+    .small{font-size:12px;color:var(--muted)}
+    .result{font-weight:700;font-size:18px;color:#061928}
+    .result .currency{color:#0b1220;background:linear-gradient(90deg,var(--gold),#f59e0b);padding:6px 10px;border-radius:8px;margin-left:8px}
+
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#021224;border:none;font-weight:600;cursor:pointer}
+
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:9px 12px;border-radius:10px}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+
+    @media (max-width:760px){.grid{grid-template-columns:1fr}.container{margin:16px;padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 12c0-4.97 4.03-9 9-9 4.97 0 9 4.03 9 9 0 4.97-4.03 9-9 9-4.97 0-9-4.03-9-9z" fill="white" opacity="0.06"/><path d="M6.5 12.5c1-2.5 3.2-4.5 5.5-5v10c-2.3-.5-4.5-2.5-5.5-5z" fill="white" opacity="0.12"/><path d="M11 7v10l6-5-6-5z" fill="white"/></svg>
+      </div>
+      <div>
+        <h1>Bambu Labs P1S — FDM Print Cost Calculator</h1>
+        <p class="lead">Quick, editable calculator — enter print time & filament and get material, electricity, total cost and suggested selling price.</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div class="inputs">
+          <label>Print Time (hours)</label>
+          <input id="printTime" type="number" step="0.01" value="5" />
+          <p class="small">Enter total print time in hours (e.g. 2.5)</p>
+        </div>
+
+        <div class="inputs">
+          <label>Filament Used (grams)</label>
+          <input id="filamentGrams" type="number" step="0.1" value="150" />
+          <p class="small">Total filament consumed for the print</p>
+        </div>
+
+        <div class="inputs">
+          <label>Filament Cost per KG (₹)</label>
+          <input id="filamentCostPerKg" type="number" step="1" value="1200" />
+          <p class="small">Change to match your spool price</p>
+        </div>
+
+        <div class="inputs">
+          <label>Electricity Rate per kWh (₹)</label>
+          <input id="electricityRate" type="number" step="0.1" value="9" />
+          <p class="small">Your local rate (default ₹9/kWh)</p>
+        </div>
+
+        <div class="inputs">
+          <label>Power Usage (watts)</label>
+          <input id="powerWatts" type="number" step="1" value="120" />
+          <p class="small">Average power draw of P1S while printing</p>
+        </div>
+
+        <div class="inputs">
+          <label>Profit Margin (%)</label>
+          <input id="profitMargin" type="number" step="1" value="30" />
+          <p class="small">Optional — used to suggest a selling price</p>
+        </div>
+
+        <div class="full outputs">
+          <label>Material Cost (₹)</label>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="small">Cost of filament used</div>
+            <div id="materialCost" class="result">₹ <span class="currency" id="materialCostVal">0</span></div>
+          </div>
+
+          <hr style="border:none;height:10px;background:transparent">
+
+          <label>Electricity Cost (₹)</label>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="small">Power × time × rate</div>
+            <div id="electricCost" class="result">₹ <span class="currency" id="electricCostVal">0</span></div>
+          </div>
+
+          <hr style="border:none;height:10px;background:transparent">
+
+          <label>Total Print Cost (₹)</label>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="small">Material + Electricity</div>
+            <div id="totalCost" class="result">₹ <span class="currency" id="totalCostVal">0</span></div>
+          </div>
+
+          <hr style="border:none;height:10px;background:transparent">
+
+          <label>Selling Price (₹)</label>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="small">Total cost with profit margin</div>
+            <div id="sellPrice" class="result">₹ <span class="currency" id="sellPriceVal">0</span></div>
+          </div>
+
+          <hr style="border:none;height:10px;background:transparent">
+
+          <label>Profit (₹)</label>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="small">Selling price - total cost</div>
+            <div id="profitValUI" class="result">₹ <span class="currency" id="profitVal">0</span></div>
+          </div>
+        </div>
+
+        <div class="full" style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:6px">
+          <div style="display:flex;gap:10px">
+            <button class="btn" id="calcBtn">Calculate</button>
+            <button class="ghost" id="resetBtn">Reset</button>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="ghost" id="copyBtn">Copy values</button>
+            <button class="ghost" id="downloadBtn">Download CSV</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      Tip: change defaults (filament price / kWh) to match your local costs. This calculator assumes filament density ~ standard PLA and power draw is an average value.
+    </footer>
+  </div>
+
+<script>
+  function formatINR(num){
+    return Number(num).toLocaleString('en-IN', {maximumFractionDigits:2, minimumFractionDigits:2});
+  }
+
+  function calculate(){
+    const t = parseFloat(document.getElementById('printTime').value) || 0; // hours
+    const g = parseFloat(document.getElementById('filamentGrams').value) || 0; // grams
+    const costPerKg = parseFloat(document.getElementById('filamentCostPerKg').value) || 0;
+    const rate = parseFloat(document.getElementById('electricityRate').value) || 0; // ₹/kWh
+    const watts = parseFloat(document.getElementById('powerWatts').value) || 0; // W
+    const margin = parseFloat(document.getElementById('profitMargin').value) || 0; // %
+
+    // Material cost = (grams / 1000) * costPerKg
+    const material = (g/1000) * costPerKg;
+    // Electricity cost = (time hours * watts / 1000) * rate
+    const electricity = (t * watts / 1000) * rate;
+    const total = material + electricity;
+    const selling = total * (1 + (margin/100));
+    const profit = selling - total;
+
+    document.getElementById('materialCostVal').textContent = formatINR(material);
+    document.getElementById('electricCostVal').textContent = formatINR(electricity);
+    document.getElementById('totalCostVal').textContent = formatINR(total);
+    document.getElementById('sellPriceVal').textContent = formatINR(selling);
+    document.getElementById('profitVal').textContent = formatINR(profit);
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', calculate);
+
+  // Auto-calc on input change
+  ['printTime','filamentGrams','filamentCostPerKg','electricityRate','powerWatts','profitMargin'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', calculate);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    document.getElementById('printTime').value = 5;
+    document.getElementById('filamentGrams').value = 150;
+    document.getElementById('filamentCostPerKg').value = 1200;
+    document.getElementById('electricityRate').value = 9;
+    document.getElementById('powerWatts').value = 120;
+    document.getElementById('profitMargin').value = 30;
+    calculate();
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', ()=>{
+    const text = `Print Time (hrs): ${document.getElementById('printTime').value}\nFilament (g): ${document.getElementById('filamentGrams').value}\nMaterial Cost: ₹${document.getElementById('materialCostVal').textContent}\nElectricity Cost: ₹${document.getElementById('electricCostVal').textContent}\nTotal Cost: ₹${document.getElementById('totalCostVal').textContent}\nSelling Price: ₹${document.getElementById('sellPriceVal').textContent}\nProfit: ₹${document.getElementById('profitVal').textContent}`;
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('Values copied to clipboard');
+    }).catch(()=>{alert('Unable to copy — please allow clipboard permission')});
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const rows = [
+      ['Parameter','Value'],
+      ['Print Time (hours)', document.getElementById('printTime').value],
+      ['Filament Used (grams)', document.getElementById('filamentGrams').value],
+      ['Filament Cost per KG (₹)', document.getElementById('filamentCostPerKg').value],
+      ['Electricity Rate per kWh (₹)', document.getElementById('electricityRate').value],
+      ['Power Usage (watts)', document.getElementById('powerWatts').value],
+      ['Profit Margin (%)', document.getElementById('profitMargin').value],
+      ['Material Cost (₹)', document.getElementById('materialCostVal').textContent],
+      ['Electricity Cost (₹)', document.getElementById('electricCostVal').textContent],
+      ['Total Print Cost (₹)', document.getElementById('totalCostVal').textContent],
+      ['Selling Price (₹)', document.getElementById('sellPriceVal').textContent],
+      ['Profit (₹)', document.getElementById('profitVal').textContent]
+    ];
+    const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Bambu_P1S_Print_Cost.csv';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  // run initial calc
+  calculate();
+</script>
+</body>
+</html>
